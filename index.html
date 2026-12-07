@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CRITICAL SYSTEM ERROR</title>
+    <style>
+        body {
+            background-color: #050000;
+            color: #ff1a1a;
+            font-family: 'Courier New', Courier, monospace;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+            overflow: hidden;
+            user-select: none;
+            animation: bgPulse 2s infinite alternate;
+        }
+
+        @keyframes bgPulse {
+            0% { background-color: #050000; }
+            100% { background-color: #240000; }
+        }
+
+        .glitch-smile {
+            width: 220px;
+            height: 220px;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 0 15px #ff0000);
+            animation: shake 0.14s infinite;
+        }
+
+        @keyframes shake {
+            0% { transform: translate(0, 0) scale(1); }
+            25% { transform: translate(-5px, 3px) scale(1.03); }
+            50% { transform: translate(5px, -3px) scale(0.97); }
+            75% { transform: translate(-3px, -5px) scale(1.02); }
+            100% { transform: translate(4px, 4px) scale(1); }
+        }
+
+        h1 {
+            font-size: 1.65rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin: 10px 0;
+            text-shadow: 0 0 12px #ff0000;
+        }
+
+        p {
+            font-size: 0.95rem;
+            max-width: 380px;
+            line-height: 1.4;
+            color: #ff6666;
+        }
+
+        .timer-box {
+            border: 2px solid #ff1a1a;
+            background: rgba(255, 0, 0, 0.12);
+            padding: 14px 28px;
+            margin: 18px 0;
+            font-size: 2.4rem;
+            font-weight: bold;
+            letter-spacing: 4px;
+            box-shadow: 0 0 20px rgba(255, 0, 0, 0.45);
+        }
+
+        .logs {
+            font-size: 0.75rem;
+            color: #cc0000;
+            height: 75px;
+            overflow: hidden;
+            text-align: left;
+            width: 100%;
+            max-width: 350px;
+            border-top: 1px solid #4d0000;
+            padding-top: 10px;
+        }
+    </style>
+</head>
+<body>
+
+    <svg class="glitch-smile" viewBox="0 0 200 200">
+        <circle cx="100" cy="100" r="85" fill="none" stroke="#ff1a1a" stroke-width="6" stroke-dasharray="40 8 15 5"/>
+        <circle cx="103" cy="98" r="82" fill="none" stroke="#800000" stroke-width="3" stroke-dasharray="20 12"/>
+        <path d="M 35 105 Q 100 185 165 105 Q 100 145 35 105 Z" fill="#ffffff" stroke="#ff1a1a" stroke-width="5"/>
+        <path d="M 45 113 L 45 128 M 62 120 L 62 142 M 80 125 L 80 152 M 100 127 L 100 156 M 120 125 L 120 152 M 138 120 L 138 142 M 155 113 L 155 128" stroke="#050000" stroke-width="4"/>
+        <path d="M 40 128 Q 100 155 160 128" fill="none" stroke="#050000" stroke-width="4"/>
+        <path d="M 55 75 L 85 90 L 50 92 Z" fill="#ff1a1a"/>
+        <path d="M 145 75 L 115 90 L 150 92 Z" fill="#ff1a1a"/>
+    </svg>
+
+    <h1>УСТРОЙСТВО ВЗЛОМАНО</h1>
+    <p>Обнаружен несанкционированный доступ к системе. Не нажимайте на экран до завершения проверки.</p>
+
+    <div class="timer-box" id="timer">10:00</div>
+
+    <div class="logs" id="logs"></div>
+
+    <script>
+        let audioCtx = null;
+        let isPlaying = false;
+        let soundInterval = null;
+
+        // Генератор страшного звука и треска при касании экрана
+        function startScarySound() {
+            if (isPlaying) return;
+            isPlaying = true;
+
+            const AudioContext = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContext();
+
+            // Мрачный низкий гул (сирена)
+            const osc1 = audioCtx.createOscillator();
+            const osc2 = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+
+            osc1.type = 'sawtooth';
+            osc2.type = 'square';
+            osc1.frequency.setValueAtTime(65, audioCtx.currentTime);
+            osc2.frequency.setValueAtTime(68, audioCtx.currentTime);
+
+            gainNode.gain.setValueAtTime(0.25, audioCtx.currentTime);
+
+            osc1.connect(gainNode);
+            osc2.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            osc1.start();
+            osc2.start();
+
+            // Тревожные скачки частоты каждые 0.4 секунды
+            let high = false;
+            soundInterval = setInterval(() => {
+                if (!audioCtx) return;
+                const now = audioCtx.currentTime;
+                if (high) {
+                    osc1.frequency.exponentialRampToValueAtTime(65, now + 0.35);
+                    osc2.frequency.exponentialRampToValueAtTime(68, now + 0.35);
+                } else {
+                    osc1.frequency.exponentialRampToValueAtTime(190, now + 0.35);
+                    osc2.frequency.exponentialRampToValueAtTime(196, now + 0.35);
+                }
+                high = !high;
+            }, 400);
+        }
+
+        // Короткий резкий писк при каждом повторном нажатии
+        function playGlitchBeep() {
+            if (!audioCtx) {
+                startScarySound();
+                return;
+            }
+            const beepOsc = audioCtx.createOscillator();
+            const beepGain = audioCtx.createGain();
+            beepOsc.type = 'sawtooth';
+            beepOsc.frequency.setValueAtTime(850, audioCtx.currentTime);
+            beepOsc.frequency.exponentialRampToValueAtTime(120, audioCtx.currentTime + 0.15);
+
+            beepGain.gain.setValueAtTime(0.3, audioCtx.currentTime);
+            beepGain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+
+            beepOsc.connect(beepGain);
+            beepGain.connect(audioCtx.destination);
+            beepOsc.start();
+            beepOsc.stop(audioCtx.currentTime + 0.15);
+        }
+
+        document.body.addEventListener('touchstart', playGlitchBeep);
+        document.body.addEventListener('click', playGlitchBeep);
+
+        // Обратный отсчет на 10 минут
+        let timeLeft = 10 * 60;
+        const timerEl = document.getElementById('timer');
+
+        const countdown = setInterval(() => {
+            timeLeft--;
+            let minutes = Math.floor(timeLeft / 60);
+            let seconds = timeLeft % 60;
+
+            minutes = minutes < 10 ? '0' + minutes : minutes;
+            seconds = seconds < 10 ? '0' + seconds : seconds;
+
+            timerEl.textContent = `${minutes}:${seconds}`;
+
+            if (timeLeft <= 0) {
+                clearInterval(countdown);
+                clearInterval(soundInterval);
+                if (audioCtx) audioCtx.close();
+                document.querySelector('h1').textContent = 'ЭТО БЫЛ ПРАНК :)';
+                document.querySelector('p').textContent = 'Твой телефон в полном порядке, можешь закрывать вкладку.';
+                timerEl.style.display = 'none';
+            }
+        }, 1000);
+
+        const fakeLogs = [
+            "> Анализ системных файлов...",
+            "> Ошибка доступа: 0x000000F4",
+            "> Подключение к удаленному узлу...",
+            "> Синхронизация пакетов данных...",
+            "> ВНИМАНИЕ: Обнаружен неизвестный процесс",
+            "> Блокировка локального кэша...",
+            "> Ожидание ответа сервера..."
+        ];
+        const logsEl = document.getElementById('logs');
+        let logIndex = 0;
+
+        setInterval(() => {
+            const p = document.createElement('div');
+            p.textContent = fakeLogs[logIndex % fakeLogs.length];
+            logsEl.appendChild(p);
+            if (logsEl.children.length > 4) {
+                logsEl.removeChild(logsEl.firstChild);
+            }
+            logIndex++;
+        }, 1400);
+    </script>
+</body>
+</html>
